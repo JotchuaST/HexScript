@@ -176,6 +176,7 @@ def install():
     module(ROOT/'slipstream-install.py').memory_preflight()
     pin=json.loads((ROOT/'bhttp2/pin.json').read_text());binary=ROOT/'bhttp2/bhttp-mux-linux-amd64'
     if pin.get('target')!='linux-amd64' or sha(binary)!=pin['sha256'] or binary.read_bytes()[:4]!=b'\x7fELF':raise ValueError('Frontend binary integrity failed.')
+    binary.chmod(0o755)
     run(sys.executable,ROOT/'bhttp-probe.py','--ports',*map(str,ports),timeout=60)
     config={'listen':['0.0.0.0:'+str(p) for p in ports],'v1':V1,'v2':V2}
     with tempfile.NamedTemporaryFile(mode='w',delete=False) as handle:json.dump(config,handle);tmp=Path(handle.name)
