@@ -101,7 +101,7 @@ def verified_bundle():
                     path = temporary / ARCHIVE_RENAMES.get(name, name)
                     path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
                     path.write_bytes(bundle.read(name))
-                    path.chmod(0o700 if name.endswith(('slipstream-server', 'slipstream-client', 'hexporn-dns-dispatch')) else 0o600)
+                    path.chmod(0o700 if path.name.endswith(('slipstream-server', 'slipstream-client', 'hexporn-dns-dispatch')) else 0o600)
                 temporary.replace(cache)
             finally:
                 if temporary.exists():
