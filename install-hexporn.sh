@@ -4,8 +4,8 @@
 # then enables all Hexporn-managed services for boot.
 set -euo pipefail
 
-repo_url='https://github.com/eddyme23/eng.git'
-repo_dir=/root/eng
+repo_url='https://github.com/JotchuaST/HexScript.git'
+repo_dir=/root/HexScript
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 state_dir=/etc/hexporn-v6
 
