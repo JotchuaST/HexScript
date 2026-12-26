@@ -13,6 +13,7 @@ install -d -m 755 "$runtime_dir"
 for source_file in "$script_dir"/*.sh "$script_dir"/*.py; do
   destination="$runtime_dir/${source_file##*/}"
   if [[ ! "$source_file" -ef "$destination" ]]; then install -m 755 "$source_file" "$destination"; fi
+  case "$destination" in *.sh|*.py) sed -i 's/\r$//' "$destination" ;; esac
 done
 # The SlowDNS builder validates these pinned inputs relative to its own path.
 # Keep the installed menu's installer usable without the original checkout.

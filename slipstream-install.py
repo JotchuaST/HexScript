@@ -21,7 +21,8 @@ CANDIDATE = Path('/var/lib/hexporn-slipstream-test')
 STATE = Path('/etc/hexporn-v6/dns-dispatch-state.json')
 EXPECTED = {'slipstream/slipstream-server', 'slipstream/slipstream-client', 'slipstream/build.json',
             'slipstream/LICENSE', 'slipstream/THIRD_PARTY_NOTICES.txt', 'slipstream/source-build.patch',
-            'dispatcher/hexporn-dns-dispatch', 'START-HERE.txt', 'SHA256SUMS'}
+            'dispatcher/frimps-dns-dispatch', 'START-HERE.txt', 'SHA256SUMS'}
+ARCHIVE_RENAMES = {'dispatcher/frimps-dns-dispatch': 'dispatcher/hexporn-dns-dispatch'}
 
 
 def module(name):
@@ -89,7 +90,7 @@ def verified_bundle():
             raise ValueError('Prebuilt cache must not be a symlink.')
         if cache.exists():
             for name, expected in sums.items():
-                path = cache / name
+                path = cache / ARCHIVE_RENAMES.get(name, name)
                 if path.is_symlink() or not path.is_file() or sha(path) != expected:
                     raise ValueError('Cached prebuilt changed; refusing overwrite: ' + name)
         else:
@@ -97,7 +98,7 @@ def verified_bundle():
             temporary = Path(tempfile.mkdtemp(prefix='.slipstream-', dir=CACHE))
             try:
                 for name in names:
-                    path = temporary / name
+                    path = temporary / ARCHIVE_RENAMES.get(name, name)
                     path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
                     path.write_bytes(bundle.read(name))
                     path.chmod(0o700 if name.endswith(('slipstream-server', 'slipstream-client', 'hexporn-dns-dispatch')) else 0o600)
