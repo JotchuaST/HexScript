@@ -5,7 +5,7 @@ Ejecuta como `root` en Debian 13 (recomendado). Ingresa un token de la API DNS d
 ## Instalación
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/eddyme23/eng/main/install-hexporn.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/JotchuaST/HexScript/main/install-hexporn.sh)
 ```
 
 Si descargaste un archivo comprimido, extráelo y ejecuta:
