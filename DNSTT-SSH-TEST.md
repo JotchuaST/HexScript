@@ -196,6 +196,10 @@ comparing manual rollbacks or custom service modifications.
 
 ### Live acceptance status (2026-11-13)
 
+The current installer resolves Go 1.27.5 with `GOTOOLCHAIN` and links its
+GOROOT at `/opt/hexporn-go-1.27.5`. The acceptance record below documents the
+earlier Go 1.27.4 test run.
+
 The operator built the pinned source on Debian 12 amd64 with Go 1.27.4,
 staged the isolated service, and explicitly activated it on the test VPS.
 Staging and activation passed encrypted SSH-banner probes. Production
