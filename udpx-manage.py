@@ -161,6 +161,37 @@ def details():
         'compatiblePorts':[int(p.rsplit(':',1)[1]) for p in data.get('listeners',[data['listen']])]},indent=2))
 
 
+def create_ovpn_profile(account,hwid=None):
+    if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_-]{0,31}',account):
+        raise ValueError('Nombre de cuenta OpenVPN no válido')
+    hwid=hwid or account+'-device-1'
+    if not re.fullmatch(r'[A-Za-z0-9_.-]{1,64}',hwid):
+        raise ValueError('HWID no válido; usa letras, números, punto, guion o guion bajo')
+    data=load()
+    accounts=json.loads((BASE/'openvpn-users.json').read_text())
+    if not any(item.get('name')==account for item in accounts):
+        raise ValueError('No existe esa cuenta OpenVPN')
+    source=Path('/etc/openvpn/clients')/(account+'-udp.ovpn')
+    if source.is_symlink() or not source.is_file():
+        raise ValueError('Falta el perfil UDP normal de esa cuenta; revisa OpenVPN primero')
+    lines=source.read_text().splitlines()
+    if not any(line.strip()=='proto udp' for line in lines):
+        raise ValueError('El perfil base no usa UDP')
+    lines=[line for line in lines if not line.startswith('# udpa-')]
+    proto_index=next(i for i,line in enumerate(lines) if line.strip()=='proto udp')
+    directives=[
+        '# udpa-hwid='+hwid,
+        '# udpa-mode=secure',
+        '# udpa-decoy=dns',
+        '# udpa-port='+str(data['port']),
+        '# udpa-server-public-key='+data['publicKey'],
+    ]
+    lines[proto_index+1:proto_index+1]=directives
+    destination=source.with_name(account+'-udpx.ovpn')
+    checks.atomic(destination,('\n'.join(lines).rstrip()+'\n').encode(),0o600)
+    print('Perfil UDPX especial creado: '+str(destination))
+
+
 def uninstall():
     data=load()
     if data.get('migration1707Backup'):
@@ -283,9 +314,13 @@ def install(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('install','audit','details','uninstall'))
+    parser.add_argument('action',choices=('install','audit','details','profile','uninstall'))
+    parser.add_argument('account',nargs='?')
+    parser.add_argument('hwid',nargs='?')
     parser.add_argument('--listen')
     args=parser.parse_args()
+    if args.action=='profile' and not args.account:
+        parser.error('profile requiere el nombre de una cuenta OpenVPN')
     if sys.platform!='linux' or os.geteuid()!=0:
         raise ValueError('Ejecuta como root en Linux')
     os.umask(0o077)
@@ -294,6 +329,7 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX)
         if args.action=='install':install(args)
         elif args.action=='audit':audit()
+        elif args.action=='profile':create_ovpn_profile(args.account,args.hwid)
         elif args.action=='uninstall':uninstall()
         else:details()
     if args.action=='install':

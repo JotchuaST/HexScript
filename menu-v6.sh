@@ -226,7 +226,7 @@ openvpn_certificate_menu() {
 openvpn_menu() {
   while true; do
     clear; menu_title 'ADMINISTRAR CUENTAS OPENVPN'
-    item 1 'Crear cuenta OpenVPN'; item 2 'Renovar cuenta OpenVPN'; item 3 'Restablecer contraseña OpenVPN'; item 4 'Eliminar cuenta OpenVPN'; item 5 'Listar cuentas OpenVPN'; item 6 'Mostrar datos del generador'; item 7 'Mostrar perfil .ovpn genérico'; item 8 'Eliminar cuentas OpenVPN vencidas'; item 9 'Crear/actualizar perfil FastDNS con certificado'; item 10 'Mostrar datos de UDPx para Gen'; item 11 'Administrar cuentas con certificado OpenVPN'; back_item
+    item 1 'Crear cuenta OpenVPN'; item 2 'Renovar cuenta OpenVPN'; item 3 'Restablecer contraseña OpenVPN'; item 4 'Eliminar cuenta OpenVPN'; item 5 'Listar cuentas OpenVPN'; item 6 'Mostrar datos del generador'; item 7 'Mostrar perfil .ovpn genérico'; item 8 'Eliminar cuentas OpenVPN vencidas'; item 9 'Crear/actualizar perfil FastDNS con certificado'; item 10 'Mostrar datos de UDPx para Gen'; item 11 'Administrar cuentas con certificado OpenVPN'; item 12 'Crear perfil .ovpn especial UDPX'; back_item
     read_menu_option x '  ► Opción: ' || return
     case "$x" in
       1) ask_account; V6_DOMAIN="$(primary_domain)" bash "$script_dir/openvpn-accounts.sh" create "$account" "$validity"; pause ;;
@@ -240,6 +240,7 @@ openvpn_menu() {
       9) if pick_account_store "$state_dir/openvpn-users.json" name OpenVPN; then read -r -p 'Vigencia del perfil FastDNS en días: ' validity; bash "$script_dir/openvpn-accounts.sh" fastdns-profile "$account" "$validity"; pause; fi ;;
       10) bash "$script_dir/udpx-manage.sh" details; pause ;;
       11) openvpn_certificate_menu ;;
+      12) if pick_account_store "$state_dir/openvpn-users.json" name OpenVPN; then read -r -p "HWID del dispositivo [${account}-device-1]: " hwid; hwid="${hwid:-${account}-device-1}"; bash "$script_dir/udpx-manage.sh" profile "$account" "$hwid"; pause; fi ;;
       0) return ;; *) echo 'Opción no válida.'; sleep 1 ;;
     esac
   done
