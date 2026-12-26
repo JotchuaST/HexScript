@@ -10,6 +10,10 @@ if [[ ! -x "$go_root/bin/go" ]] && ! curl -fsIL --connect-timeout 20 -o /dev/nul
   r="$(GOTOOLCHAIN=go1.27.5 go env GOROOT)"
   ln -sfn "$r" "$go_root"
 fi
+if [[ ! -x "$go_root/bin/go" ]] && ! curl -fsIL --connect-timeout 20 -o /dev/null https://go.dev/dl/go1.27.5.linux-amd64.tar.gz; then
+  r="$(GOTOOLCHAIN=go1.27.5 go env GOROOT)"
+  ln -sfn "$r" "$go_root"
+fi
 if [[ ! -x "$go_root/bin/go" ]]; then
   temp="$(mktemp -d /opt/hexporn-go-download.XXXXXXXX)"
   trap 'rm -rf -- "$temp"' EXIT
